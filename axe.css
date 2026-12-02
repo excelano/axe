@@ -696,3 +696,55 @@ article table {
     display: block;
     overflow-x: auto;
 }
+
+
+/* --- Print ------------------------------------------------ */
+
+@media screen {
+    .print-only { display: none; }
+}
+
+@media print {
+    @page { margin: 2cm 1.8cm; }
+
+    :root { color-scheme: light; }
+    body { background: none; }
+
+    nav:not(main nav), .no-print,
+    button, input[type="submit"], input[type="reset"] { display: none !important; }
+
+    main, article {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        border: none;
+    }
+
+    .grid { display: block; }
+    .grid > article, .grid > a {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 1rem;
+    }
+
+    h1, h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; }
+    figure, pre, blockquote, aside, details, .panel, tr { break-inside: avoid; }
+    p, li { orphans: 3; widows: 3; }
+
+    article table { display: table; overflow: visible; }
+    th, td { padding: 0.4rem 0.5rem; }
+    pre { white-space: pre-wrap; }
+    svg, canvas { max-width: 100%; height: auto; }
+
+    /* Paper can't be clicked, so every disclosure prints expanded. */
+    details { padding-bottom: 1rem; }
+    details::details-content { content-visibility: visible; }
+    summary::before { content: none; }
+
+    mark, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    .page-break { break-before: page; }
+    .print-urls a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+}
