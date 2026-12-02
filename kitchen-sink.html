@@ -155,6 +155,10 @@
     --font-body: system-ui, sans-serif;
     --radius: 5px;
 }</code></pre>
+
+        <p>A long line wraps when printed instead of running off the page:</p>
+
+<pre><code>curl -s https://example.com/axe/axe.css | head -n 20 | grep --color=never -E '^\s*AXE v[0-9]+\.[0-9]+\.[0-9]+(-dev)?$' &amp;&amp; echo "version stamp found in the deployed stylesheet header"</code></pre>
     </section>
 
 
@@ -217,6 +221,326 @@
                     <td><code>--color-accent-hover</code></td>
                     <td>Accent hover state</td>
                     <td><span class="swatch" style="background: var(--color-accent-hover)"></span></td>
+                </tr>
+            </tbody>
+
+
+        <p>A wide, long table. On screen it scrolls sideways on small viewports; in print its cells wrap to the page width and the header row repeats on each page.</p>
+
+        <table>
+            <caption>Survey Responses by Question</caption>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Region</th>
+                    <th>Responses</th>
+                    <th>Strongly Agree</th>
+                    <th>Agree</th>
+                    <th>Disagree</th>
+                    <th>Strongly Disagree</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Q1</td>
+                    <td>South</td>
+                    <td>43</td>
+                    <td>27%</td>
+                    <td>41%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 1 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q2</td>
+                    <td>East</td>
+                    <td>46</td>
+                    <td>34%</td>
+                    <td>52%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 2 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q3</td>
+                    <td>West</td>
+                    <td>49</td>
+                    <td>41%</td>
+                    <td>63%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 3 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q4</td>
+                    <td>Central</td>
+                    <td>52</td>
+                    <td>48%</td>
+                    <td>34%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 4 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q5</td>
+                    <td>North</td>
+                    <td>55</td>
+                    <td>25%</td>
+                    <td>45%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 5 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q6</td>
+                    <td>South</td>
+                    <td>58</td>
+                    <td>32%</td>
+                    <td>56%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 6 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q7</td>
+                    <td>East</td>
+                    <td>61</td>
+                    <td>39%</td>
+                    <td>67%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 7 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q8</td>
+                    <td>West</td>
+                    <td>64</td>
+                    <td>46%</td>
+                    <td>38%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 8 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q9</td>
+                    <td>Central</td>
+                    <td>67</td>
+                    <td>23%</td>
+                    <td>49%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 9 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q10</td>
+                    <td>North</td>
+                    <td>70</td>
+                    <td>30%</td>
+                    <td>60%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 10 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q11</td>
+                    <td>South</td>
+                    <td>73</td>
+                    <td>37%</td>
+                    <td>31%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 11 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q12</td>
+                    <td>East</td>
+                    <td>76</td>
+                    <td>44%</td>
+                    <td>42%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 12 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q13</td>
+                    <td>West</td>
+                    <td>79</td>
+                    <td>21%</td>
+                    <td>53%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 13 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q14</td>
+                    <td>Central</td>
+                    <td>82</td>
+                    <td>28%</td>
+                    <td>64%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 14 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q15</td>
+                    <td>North</td>
+                    <td>85</td>
+                    <td>35%</td>
+                    <td>35%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 15 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q16</td>
+                    <td>South</td>
+                    <td>88</td>
+                    <td>42%</td>
+                    <td>46%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 16 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q17</td>
+                    <td>East</td>
+                    <td>41</td>
+                    <td>49%</td>
+                    <td>57%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 17 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q18</td>
+                    <td>West</td>
+                    <td>44</td>
+                    <td>26%</td>
+                    <td>68%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 18 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q19</td>
+                    <td>Central</td>
+                    <td>47</td>
+                    <td>33%</td>
+                    <td>39%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 19 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q20</td>
+                    <td>North</td>
+                    <td>50</td>
+                    <td>40%</td>
+                    <td>50%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 20 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q21</td>
+                    <td>South</td>
+                    <td>53</td>
+                    <td>47%</td>
+                    <td>61%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 21 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q22</td>
+                    <td>East</td>
+                    <td>56</td>
+                    <td>24%</td>
+                    <td>32%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 22 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q23</td>
+                    <td>West</td>
+                    <td>59</td>
+                    <td>31%</td>
+                    <td>43%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 23 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q24</td>
+                    <td>Central</td>
+                    <td>62</td>
+                    <td>38%</td>
+                    <td>54%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 24 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q25</td>
+                    <td>North</td>
+                    <td>65</td>
+                    <td>45%</td>
+                    <td>65%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 25 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q26</td>
+                    <td>South</td>
+                    <td>68</td>
+                    <td>22%</td>
+                    <td>36%</td>
+                    <td>15%</td>
+                    <td>8%</td>
+                    <td>Respondents in the south region answered question 26 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q27</td>
+                    <td>East</td>
+                    <td>71</td>
+                    <td>29%</td>
+                    <td>47%</td>
+                    <td>20%</td>
+                    <td>11%</td>
+                    <td>Respondents in the east region answered question 27 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q28</td>
+                    <td>West</td>
+                    <td>74</td>
+                    <td>36%</td>
+                    <td>58%</td>
+                    <td>25%</td>
+                    <td>14%</td>
+                    <td>Respondents in the west region answered question 28 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q29</td>
+                    <td>Central</td>
+                    <td>77</td>
+                    <td>43%</td>
+                    <td>69%</td>
+                    <td>30%</td>
+                    <td>17%</td>
+                    <td>Respondents in the central region answered question 29 mostly in line with the overall result.</td>
+                </tr>
+                <tr>
+                    <td>Q30</td>
+                    <td>North</td>
+                    <td>80</td>
+                    <td>20%</td>
+                    <td>40%</td>
+                    <td>10%</td>
+                    <td>5%</td>
+                    <td>Respondents in the north region answered question 30 mostly in line with the overall result.</td>
                 </tr>
             </tbody>
         </table>
@@ -381,6 +705,21 @@
             <span class="eyebrow">Panel</span>
             <p>An elevated surface for popovers, dropdowns, and detail cards. Positioning and size come from the call site.</p>
         </div>
+    </section>
+
+
+    <!-- ===== PRINT ===== -->
+
+    <section id="print" class="page-break">
+        <h2>Print</h2>
+
+        <p>Printing, or saving to PDF, hides the site navigation and buttons, runs the content full width,
+        prints every disclosure expanded, and always uses the light palette. This section starts a new
+        page in print because it carries <code>.page-break</code>.</p>
+
+        <p>This paragraph has a line that shows only on paper:<span class="print-only"> printed from the Axe kitchen sink.</span></p>
+
+        <p class="no-print">This paragraph carries <code>.no-print</code>, so it shows on screen and is left out of print.</p>
     </section>
 
 
