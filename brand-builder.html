@@ -932,8 +932,9 @@
     //     :root — extended palette (theme-independent)
     //           + required contract (light mode)
     //           + typography + radius + shadow (light)
-    //     @media (prefers-color-scheme: dark) :root:not([data-theme="light"]) — dark overrides
-    //     [data-theme="dark"]  — manual dark override
+    //     @media screen and (prefers-color-scheme: dark) :root:not([data-theme="light"]) — dark overrides
+    //     @media screen [data-theme="dark"]  — manual dark override
+    //     (dark is screen only, so print always uses the light palette)
     //     [data-theme="light"] — manual light override (restores light)
     // ========================================================
 
@@ -985,8 +986,8 @@ ${fmtVars(palette.light, 4)}
     --shadow-md: ${lShad.md};
 }
 
-/* Dark mode — system preference */
-@media (prefers-color-scheme: dark) {
+/* Dark mode — system preference (screen only; print always uses light) */
+@media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
 ${fmtVars(palette.dark, 8)}
         --shadow:    ${dShad.sm};
@@ -994,11 +995,13 @@ ${fmtVars(palette.dark, 8)}
     }
 }
 
-/* Dark mode — manual override */
-[data-theme="dark"] {
-${fmtVars(palette.dark, 4)}
-    --shadow:    ${dShad.sm};
-    --shadow-md: ${dShad.md};
+/* Dark mode — manual override (screen only) */
+@media screen {
+    [data-theme="dark"] {
+${fmtVars(palette.dark, 8)}
+        --shadow:    ${dShad.sm};
+        --shadow-md: ${dShad.md};
+    }
 }
 
 /* Light mode — manual override */
