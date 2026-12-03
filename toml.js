@@ -1,5 +1,5 @@
 /* ============================================================
-   AXE TOML v1.9.0-dev
+   AXE TOML v1.9.0
    A TOML v1.0.0 parser for axe.
 
    The axe viewer renders .toml with this engine the same way it
@@ -716,7 +716,7 @@ const TOML = {
     SyntaxError: TomlSyntaxError,
     // Version. Keep in sync with the axe.css / calendar.js headers and
     // the --axe-version property; read at runtime via TOML.version.
-    version: '1.9.0-dev'
+    version: '1.9.0'
 };
 
 if (typeof global !== 'undefined' && global) global.TOML = TOML;
