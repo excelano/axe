@@ -1,0 +1,8 @@
+/*
+ * Author: David M. Anderson
+ * Built with AI assistance (Claude, Anthropic)
+ */
+@import url('https://fonts.example.invalid/css2?family=Fixture');
+
+:root { --fixture-brand: #1a6b7c; }
+.brand-mark { background: url(img/dot.png); }

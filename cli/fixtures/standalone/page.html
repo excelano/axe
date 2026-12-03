@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>cleave fixture</title>
+    <link rel="icon" href="icon.svg">
+    <link rel="apple-touch-icon" href="/img/dot.png">
+    <link rel="stylesheet" href="css/page.css" media="screen">
+    <link rel="stylesheet" href="/css/extra.css">
+    <link rel="stylesheet" href="https://cdn.example.invalid/remote.css">
+    <!-- <link rel="stylesheet" href="css/missing.css"> -->
+    <script>window.order = [];</script>
+    <script defer src="js/lib.js"></script>
+    <script defer src="https://cdn.example.invalid/remote.js"></script>
+    <script defer src="js/report.js" data-role="report"></script>
+    <script src="js/data.js"></script>
+    <style>
+        .hero { background: url("img/dot.png"); }
+    </style>
+</head>
+<body>
+    <div id="styled" style="background-image: url('img/dot.png'); color: red">styled</div>
+    <img id="plain" src="img/logo.svg" alt="logo">
+    <img id="responsive" src="img/logo.svg" srcset="img/logo.svg 1x, img/dot.png 2x" sizes="40px" alt="logo">
+    <picture>
+        <source srcset="img/dot.png" type="image/png">
+        <source srcset="https://cdn.example.invalid/remote.png" type="image/png">
+        <img id="pictured" src="img/logo.svg" alt="logo">
+    </picture>
+    <img id="remote" src="https://cdn.example.invalid/remote.png" alt="remote">
+    <video poster="img/dot.png"></video>
+    <a href="other.html">a link to another page</a>
+    <p id="last">end</p>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/*
+ * Author: David M. Anderson
+ * Built with AI assistance (Claude, Anthropic)
+ */
+@import url('base.css') screen;
+@import "../brand.css";
+
+@font-face { font-family: Fixture; src: url("../fonts/test.woff2") format("woff2"); }
+.page { color: var(--fixture-brand); }
