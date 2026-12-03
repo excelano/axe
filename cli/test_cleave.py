@@ -89,7 +89,7 @@ class HtmlMode(unittest.TestCase):
     def test_remote_references_left_in_place(self):
         self.assertIn('src="https://cdn.example.invalid/remote.js"', self.html)
         self.assertIn('href="https://cdn.example.invalid/remote.css"', self.html)
-        self.assertIn('src="https://cdn.example.invalid/remote.png"', self.html)
+        self.assertIn('src="https://cdn.example.invalid/remote-img.png"', self.html)
         self.assertIn("https://cdn.example.invalid/remote.js", self.result.stderr)
 
     def test_images_and_icons_inlined(self):
@@ -110,6 +110,7 @@ class HtmlMode(unittest.TestCase):
     def test_local_picture_source_removed_remote_kept(self):
         self.assertNotIn('<source srcset="img/dot.png"', self.html)
         self.assertIn('<source srcset="https://cdn.example.invalid/remote.png"', self.html)
+        self.assertIn("remote, left in place: https://cdn.example.invalid/remote.png", self.result.stderr)
 
     def test_leftover_local_reference_reported(self):
         self.assertIn('poster="img/dot.png"', self.html)
