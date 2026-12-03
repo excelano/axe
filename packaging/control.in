@@ -6,7 +6,7 @@ Depends: python3
 Section: utils
 Priority: optional
 Homepage: https://github.com/excelano/axe
-Description: Bake a CSV, Markdown, or iCalendar file into one portable HTML file
+Description: Bake a document or web page into one portable HTML file
  cleave turns a document into a single self-contained .html that renders
  itself: the file carries the document, the Axe viewer, and only the assets
  that format actually needs. The recipient opens it straight from disk, with
@@ -18,6 +18,10 @@ Description: Bake a CSV, Markdown, or iCalendar file into one portable HTML file
  files. Markdown becomes a document or, with --slides, a native slide deck.
  A brand stylesheet can be inlined with --brand so the output carries your
  palette instead of the default one.
+ .
+ Given a finished HTML page instead, cleave inlines the stylesheets,
+ scripts, images and fonts it references from disk into the page itself,
+ so it opens from disk with nothing beside it. It never fetches anything.
  .
  The Axe assets cleave inlines are installed as this package's own data
  under /usr/share/cleave. This package does not deploy Axe as a web

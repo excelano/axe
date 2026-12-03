@@ -39,6 +39,8 @@ python3 -m http.server 8000
 
 Any other static server does the job too — for example `php -S localhost:8000` if you already have PHP on hand.
 
+The same restriction applies to an Axe page's own scripts: a page that loads its data with `fetch()` stops working from disk and stays that way when baked with cleave (below). A page meant to travel as a file loads its data through `<script src>` instead.
+
 ## Shipping Documents (cleave)
 
 When you want to hand someone a rendered document they can just open — no server, no internet — bake it with `cli/cleave.py`. It inlines the document and only the assets that format needs into one self-contained `.html` that the viewer renders in place (over `file://`), sidestepping the fetch restriction above.
@@ -51,9 +53,12 @@ cli/cleave.py team.ics             # -> team.html (a calendar)
 cli/cleave.py inventory.toml       # -> inventory.html (a structured document)
 cli/cleave.py report.dclg          # -> report.html (a converted document)
 cli/cleave.py report.md --brand mybrand.css   # inline a brand palette
+cli/cleave.py report.html          # -> report.standalone.html (an Axe page, assets inlined)
 ```
 
 For Markdown the render mode follows the same rules as the live viewer: `--slides` (or a `mode: slides` frontmatter key) makes a deck, otherwise it's a document. The output is portable and offline — email it, drop it on a share, open it from a USB stick. One caveat: the default output name swaps the extension for `.html`, so `report.md` and `report.csv` would both target `report.html` — pass an explicit output name to disambiguate.
+
+An `.html` page is baked differently: it is its own template, so cleave inlines the page's local stylesheets (following `@import`), scripts, images, icons and fonts, and needs no Axe tree at all. Scripts are inlined as `data:` sources so `defer` and `async` keep their meaning; images and fonts become `data:` URIs. A reference that starts at the site root (`/axe/axe.css`) only resolves when you name the root with `--root`. cleave never fetches anything: a remote reference stays in the page and is reported, as is any local reference it can't inline, and `--strict` turns any of those into a failure that writes nothing. It prints every file it inlined, with its size, so you can see what went into the output. The default output name is `<name>.standalone.html` rather than `<name>.html`, which would be the input itself.
 
 On Debian, install it as a package and it works from anywhere:
 
