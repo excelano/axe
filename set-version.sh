@@ -2,6 +2,9 @@
 #
 # set-version.sh — stamp a new axe version across every file that carries it.
 #
+# Author: David M. Anderson
+# Built with AI assistance (Claude, Anthropic)
+#
 # Usage:
 #   ./set-version.sh 1.7.8-dev    # stamp the working copy while developing
 #   ./set-version.sh 1.7.8        # stamp the release you are about to tag
@@ -53,6 +56,6 @@ echo "axe version set to $NEW:"
 grep -nE "AXE( CALENDAR| TOML)? v[0-9]|Axe v[0-9]|--axe-version:|Calendar\.version = '|version: '" axe.css calendar.css calendar.js toml.js kitchen-sink.html
 echo
 case "$NEW" in
-    *-*) echo "Working-copy stamp. Add the changelog entry and tag when you release." ;;
-    *)   echo "Next: add a '### $NEW ($(date +%Y-%m-%d))' note to README.md, then commit + tag." ;;
+    *-*) echo "Working-copy stamp. Stamp plain and tag when you release." ;;
+    *)   echo "Next: commit, then tag v$NEW (annotated: git tag -a v$NEW -m \"axe v$NEW\")." ;;
 esac
