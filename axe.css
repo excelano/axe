@@ -730,7 +730,8 @@ article table {
     }
 
     h1, h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; }
-    figure, pre, blockquote, aside, details, .panel, tr { break-inside: avoid; }
+    address, figure, pre, blockquote, aside, details, .panel, tr { break-inside: avoid; }
+    thead { break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
 
     article table { display: table; overflow: visible; }
