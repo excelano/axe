@@ -730,6 +730,13 @@ article table {
     }
 
     h1, h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; }
+    /* A heading claims room for the start of what follows it, so it can't end a page. */
+    :is(h1, h2, h3, h4, h5, h6)::after {
+        content: "";
+        display: block;
+        height: 4rem;
+        margin-bottom: -4rem;
+    }
     address, figure, pre, blockquote, aside, details, .panel, tr { break-inside: avoid; }
     thead { break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
