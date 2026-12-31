@@ -4,7 +4,7 @@
 """cleave - Bake an Axe-rendered document into one self-contained HTML file.
 
 Usage:
-  cleave <input.{csv,tsv,md,markdown,ics,ical,toml,dclg}> [output.html]
+  cleave <input.{csv,tsv,md,markdown,ics,ical,toml,dclg,diff,patch}> [output.html]
          [--slides | --view doc|slides] [--brand brand.css] [--name LABEL]
   cleave <page.{html,htm}> [output.html] [--root DIR] [--strict]
 
@@ -110,6 +110,8 @@ NEEDS = {
     # it and the renderer builds nodes, never markup. Pictures referenced by
     # relative path resolve beside the baked file, so bake next to assets/.
     "dclg":     {"marked": False, "purify": False, "calendar": False, "toml": False},
+    "diff":     {"marked": False, "purify": False, "calendar": False, "toml": False},
+    "patch":    {"marked": False, "purify": False, "calendar": False, "toml": False},
 }
 
 
@@ -437,7 +439,7 @@ def html_mode(src, args):
 def main():
     ap = argparse.ArgumentParser(prog="cleave",
                                  description="Bake an Axe document into a self-contained HTML file.")
-    ap.add_argument("input", help="input .csv/.tsv/.md/.markdown/.ics/.ical/.toml/.dclg, or an .html/.htm page")
+    ap.add_argument("input", help="input .csv/.tsv/.md/.markdown/.ics/.ical/.toml/.dclg/.diff/.patch, or an .html/.htm page")
     ap.add_argument("output", nargs="?",
                     help="output .html (default: input name with .html; <name>.standalone.html for a page)")
     ap.add_argument("--view", choices=["auto", "doc", "slides"], default="auto",
@@ -457,7 +459,7 @@ def main():
     if ext in HTML_EXTS:
         return html_mode(src, args)
     if ext not in NEEDS:
-        sys.exit(f"Error: unsupported type '.{ext}'. Use csv, tsv, md, markdown, ics, ical, toml, dclg, html, or htm.")
+        sys.exit(f"Error: unsupported type '.{ext}'. Use csv, tsv, md, markdown, ics, ical, toml, dclg, diff, patch, html, or htm.")
     for flag, given in (("--root", args.root), ("--strict", args.strict)):
         if given:
             print(f"Note: {flag} only applies to .html pages; ignoring for .{ext}.", file=sys.stderr)

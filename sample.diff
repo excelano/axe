@@ -1,0 +1,47 @@
+diff --git a/calendar.css b/calendar.css
+index 47c3bc4..a0269ad 100644
+--- a/calendar.css
++++ b/calendar.css
+@@ -502,7 +502,7 @@
+ }
+ 
+ /* The chevron: a small square showing only its right + bottom edges, rotated
+-   to point. Up and down share the construction with mirror-image rotation and
++   to point. Previous and next share the construction with mirror-image rotation and
+    nudge, so they sit at the same level by definition. */
+ .cal-nav-btn::before {
+     content: '';
+@@ -513,14 +513,14 @@
+     border-width: 0 0.13rem 0.13rem 0;
+ }
+ 
+-.cal-nav-up::before   { transform: translateY(0.13rem) rotate(225deg); }
+-.cal-nav-down::before { transform: translateY(-0.13rem) rotate(45deg); }
++.cal-nav-prev::before   { transform: translateY(0.13rem) rotate(225deg); }
++.cal-nav-next::before { transform: translateY(-0.13rem) rotate(45deg); }
+ 
+ /* Day/Week page along the horizontal axis: the same two chevrons re-point
+    left (prev) and right (next). The nudge swaps to the X axis so they stay
+    centered. */
+-.cal-nav.is-horizontal .cal-nav-up::before   { transform: translateX(0.13rem) rotate(135deg); }
+-.cal-nav.is-horizontal .cal-nav-down::before { transform: translateX(-0.13rem) rotate(315deg); }
++.cal-nav.is-horizontal .cal-nav-prev::before   { transform: translateX(0.13rem) rotate(135deg); }
++.cal-nav.is-horizontal .cal-nav-next::before { transform: translateX(-0.13rem) rotate(315deg); }
+ 
+ .cal-weekdays {
+     display: grid;
+diff --git a/calendar.js b/calendar.js
+index 952d810..69c5653 100644
+--- a/calendar.js
++++ b/calendar.js
+@@ -1961,8 +1961,8 @@ class Calendar {
+         // those render off-center (one high, one low). The CSS shape sits
+         // dead-center and both buttons read at the same level. aria-label
+         // carries the meaning.
+-        const prev = elem('button', 'cal-nav-btn cal-nav-up ghost');     // prev
+-        const next = elem('button', 'cal-nav-btn cal-nav-down ghost');   // next
++        const prev = elem('button', 'cal-nav-btn cal-nav-prev ghost');
++        const next = elem('button', 'cal-nav-btn cal-nav-next ghost');
+         prev.type = 'button'; next.type = 'button';
+         prev.setAttribute('aria-label', 'Previous');
+         next.setAttribute('aria-label', 'Next');

@@ -751,6 +751,81 @@
             text-align: center;
         }
 
+        /* --- Diff view --- */
+        .diff-view {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .diff-note {
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .diff-file { margin: 0 0 1.5rem; overflow: hidden; }
+
+        .diff-file > h2 {
+            display: flex;
+            gap: 0.75rem;
+            align-items: baseline;
+            margin: 0;
+            padding: 0.6rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            overflow-wrap: anywhere;
+        }
+
+        .diff-file > .diff-note { margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--color-border); }
+
+        .diff-count { margin-left: auto; white-space: nowrap; }
+        .diff-count .is-add { color: var(--color-success); }
+        .diff-count .is-del { color: var(--color-danger); }
+
+        .diff-table {
+            width: 100%;
+            margin: 0;
+            table-layout: fixed;
+            border-collapse: collapse;
+            background: var(--color-bg);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .diff-table td { padding: 0 0.5rem; border: 0; vertical-align: top; }
+        .diff-table col.diff-num { width: 3.75rem; }
+        .diff-table td.diff-num {
+            color: var(--color-text-muted);
+            text-align: right;
+            user-select: none;
+        }
+        .diff-table td.diff-num::before { content: attr(data-line); }
+
+        .diff-table .diff-text { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+        .diff-table .diff-text::before {
+            content: attr(data-sign);
+            display: inline-block;
+            width: 1.25rem;
+            color: var(--color-text-muted);
+        }
+
+        .diff-table .is-unended::after { content: ' (no newline at end)'; color: var(--color-text-muted); }
+
+        .diff-table .is-add { background: color-mix(in srgb, var(--color-success) 16%, transparent); }
+        .diff-table .is-del { background: color-mix(in srgb, var(--color-danger) 16%, transparent); }
+        .diff-table .is-none { background: var(--color-surface); }
+
+        .diff-table .diff-hunk td {
+            padding: 0.3rem 1rem;
+            background: var(--color-surface);
+            color: var(--color-text-muted);
+            overflow-wrap: anywhere;
+        }
+
         /* --- iCalendar view --- */
         /* Full-bleed + full-height: a calendar wants all the space it can get
            (Teams-style). This element is also the calendar's own container
@@ -781,6 +856,8 @@
             .md-view { padding: 1.5rem 1rem; }
             .toml-view { padding: 1.5rem 1rem; }
             .dclg-view { padding: 1.5rem 1rem; }
+            .diff-view { padding: 1rem 0.5rem; }
+            .diff-table col.diff-num { width: 2.75rem; }
             /* Below the key column's minimum there is no room for two
                columns, so the field grid stacks key over value. */
             .toml-fields { grid-template-columns: minmax(0, 1fr); gap: 0.1rem 0; }
@@ -865,6 +942,8 @@
     const DCLG_IMAGE_SCHEME = /^(?:https?:\/\/|data:image\/)/i;
     const DCLG_ANY_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/;
 
+    const DIFF_HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/;
+
     const renderers = {
         csv: renderCsv,
         tsv: renderCsv,
@@ -873,7 +952,9 @@
         ics: renderIcal,
         ical: renderIcal,
         toml: renderToml,
-        dclg: renderDoclang
+        dclg: renderDoclang,
+        diff: renderDiff,
+        patch: renderDiff
     };
 
     // Baked, server-free mode: `cleave` inlines the document into a hidden
@@ -935,7 +1016,7 @@
     } else {
         // No extension, local: nothing to render. Directory browsing lives in
         // the separate `browse` tool now, not the viewer.
-        showMessage('The viewer renders a single document. Point it at a <code>.csv</code>, <code>.md</code>, <code>.ics</code>, <code>.toml</code>, or <code>.dclg</code> file.');
+        showMessage('The viewer renders a single document. Point it at a <code>.csv</code>, <code>.md</code>, <code>.ics</code>, <code>.toml</code>, <code>.dclg</code>, or <code>.diff</code> file.');
     }
 
 
@@ -959,6 +1040,8 @@
         let groupCol = -1;
         let filters = new Array(headers.length).fill('');
         let collapsedGroups = new Set();
+        let widths = null;      // pixels per column, from the first drag on
+        let popover = null;
 
         // Toolbar
         const toolbar = document.getElementById('toolbar');
@@ -1011,91 +1094,6 @@
         table.className = 'csv-table';
         content.appendChild(table);
 
-        render();
-
-        function getFilteredData() {
-            return data.filter(row => filters.every((f, i) => {
-                if (!f) return true;
-                return (row[i] || '').toLowerCase().includes(f.toLowerCase());
-            }));
-        }
-
-        function render() {
-            const filtered = getFilteredData();
-            const digits = String(Math.max(filtered.length, 1)).length;
-            table.style.setProperty('--row-num-width', 'calc(' + digits + 'ch + 1.5rem)');
-
-            let sorted = filtered;
-            if (sortCol >= 0 && sortDir > 0) {
-                sorted = [...filtered].sort((a, b) => {
-                    let va = a[sortCol] || '', vb = b[sortCol] || '';
-                    const na = parseFloat(va.replace(/[,$%]/g, ''));
-                    const nb = parseFloat(vb.replace(/[,$%]/g, ''));
-                    if (!isNaN(na) && !isNaN(nb)) return sortDir === 1 ? na - nb : nb - na;
-                    va = va.toLowerCase(); vb = vb.toLowerCase();
-                    if (va < vb) return sortDir === 1 ? -1 : 1;
-                    if (va > vb) return sortDir === 1 ? 1 : -1;
-                    return 0;
-                });
-            }
-
-            let html = '<colgroup><col style="width: var(--row-num-width)">' +
-                headers.map((h, i) => '<col data-col="' + i + '">').join('') +
-                '</colgroup><thead><tr><th class="row-num">#</th>';
-        let widths = null;      // pixels per column, from the first drag on
-        let popover = null;
-            headers.forEach((h, i) => {
-                const arrow = sortCol === i
-                    ? (sortDir === 1 ? '<span class="sort-arrow active">\u25b2</span>'
-                        : sortDir === 2 ? '<span class="sort-arrow active">\u25bc</span>'
-                        : '<span class="sort-arrow">\u25b2</span>')
-                    : '<span class="sort-arrow">\u25b2</span>';
-                html += '<th data-col="' + i + '">' + escHtml(h) + arrow + '<span class="col-resize"></span></th>';
-            });
-            html += '</tr><tr class="filter-row"><th class="row-num"></th>';
-            headers.forEach((h, i) => {
-                html += '<th><input type="text" placeholder="Filter..." data-filter="' + i + '" value="' + escAttr(filters[i]) + '"></th>';
-            });
-            html += '</tr></thead><tbody>';
-
-            let visibleCount = 0;
-            if (groupCol >= 0) {
-                const groups = new Map();
-                sorted.forEach(row => {
-                    const key = row[groupCol] || '(empty)';
-                    if (!groups.has(key)) groups.set(key, []);
-                    groups.get(key).push(row);
-                });
-
-                groups.forEach((rows, key) => {
-                    const collapsed = collapsedGroups.has(key);
-                    html += '<tr class="group-header' + (collapsed ? ' collapsed' : '') + '" data-group="' + escAttr(key) + '">';
-                    html += '<td colspan="' + (headers.length + 1) + '"><span class="toggle">\u25bc</span>' + escHtml(key) + ' (' + rows.length + ')</td></tr>';
-                    rows.forEach(row => {
-                        visibleCount++;
-                        html += '<tr class="' + (collapsed ? 'group-hidden' : '') + '" data-group-row="' + escAttr(key) + '">';
-                        html += '<td class="row-num">' + visibleCount + '</td>';
-                        row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
-                        html += '</tr>';
-                    });
-                });
-            } else {
-                sorted.forEach(row => {
-                    visibleCount++;
-                    html += '<tr><td class="row-num">' + visibleCount + '</td>';
-                    row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
-                    html += '</tr>';
-                });
-            }
-
-            html += '</tbody>';
-            table.innerHTML = html;
-            rowCount.textContent = visibleCount + ' of ' + data.length + ' rows';
-
-            // Pin the sticky filter row directly below the sticky header row by
-            // measuring the header's rendered height (varies with font/zoom).
-            const headRow = table.querySelector('thead tr');
-            if (headRow) table.style.setProperty('--head-h', headRow.offsetHeight + 'px');
         table.addEventListener('pointerdown', startResize);
         table.addEventListener('mouseover', e => {
             const td = e.target.closest('td[data-cell]');
@@ -1112,8 +1110,8 @@
         content.addEventListener('scroll', closeCell);
         window.addEventListener('resize', closeCell);
 
+        render();
 
-            table.querySelectorAll('th[data-col]').forEach(th => {
         // The first drag measures every column and holds it there, so only the
         // dragged one moves and a later sort or filter leaves them all alone.
         function startResize(e) {
@@ -1165,6 +1163,91 @@
             popover = null;
         }
 
+        function getFilteredData() {
+            return data.filter(row => filters.every((f, i) => {
+                if (!f) return true;
+                return (row[i] || '').toLowerCase().includes(f.toLowerCase());
+            }));
+        }
+
+        function render() {
+            closeCell();
+            const filtered = getFilteredData();
+            const digits = String(Math.max(filtered.length, 1)).length;
+            table.style.setProperty('--row-num-width', 'calc(' + digits + 'ch + 1.5rem)');
+
+            let sorted = filtered;
+            if (sortCol >= 0 && sortDir > 0) {
+                sorted = [...filtered].sort((a, b) => {
+                    let va = a[sortCol] || '', vb = b[sortCol] || '';
+                    const na = parseFloat(va.replace(/[,$%]/g, ''));
+                    const nb = parseFloat(vb.replace(/[,$%]/g, ''));
+                    if (!isNaN(na) && !isNaN(nb)) return sortDir === 1 ? na - nb : nb - na;
+                    va = va.toLowerCase(); vb = vb.toLowerCase();
+                    if (va < vb) return sortDir === 1 ? -1 : 1;
+                    if (va > vb) return sortDir === 1 ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            let html = '<colgroup><col style="width: var(--row-num-width)">' +
+                headers.map((h, i) => '<col data-col="' + i + '">').join('') +
+                '</colgroup><thead><tr><th class="row-num">#</th>';
+            headers.forEach((h, i) => {
+                const arrow = sortCol === i
+                    ? (sortDir === 1 ? '<span class="sort-arrow active">\u25b2</span>'
+                        : sortDir === 2 ? '<span class="sort-arrow active">\u25bc</span>'
+                        : '<span class="sort-arrow">\u25b2</span>')
+                    : '<span class="sort-arrow">\u25b2</span>';
+                html += '<th data-col="' + i + '">' + escHtml(h) + arrow + '<span class="col-resize"></span></th>';
+            });
+            html += '</tr><tr class="filter-row"><th class="row-num"></th>';
+            headers.forEach((h, i) => {
+                html += '<th><input type="text" placeholder="Filter..." data-filter="' + i + '" value="' + escAttr(filters[i]) + '"></th>';
+            });
+            html += '</tr></thead><tbody>';
+
+            let visibleCount = 0;
+            if (groupCol >= 0) {
+                const groups = new Map();
+                sorted.forEach(row => {
+                    const key = row[groupCol] || '(empty)';
+                    if (!groups.has(key)) groups.set(key, []);
+                    groups.get(key).push(row);
+                });
+
+                groups.forEach((rows, key) => {
+                    const collapsed = collapsedGroups.has(key);
+                    html += '<tr class="group-header' + (collapsed ? ' collapsed' : '') + '" data-group="' + escAttr(key) + '">';
+                    html += '<td colspan="' + (headers.length + 1) + '"><span class="toggle">\u25bc</span>' + escHtml(key) + ' (' + rows.length + ')</td></tr>';
+                    rows.forEach(row => {
+                        visibleCount++;
+                        html += '<tr class="' + (collapsed ? 'group-hidden' : '') + '" data-group-row="' + escAttr(key) + '">';
+                        html += '<td class="row-num">' + visibleCount + '</td>';
+                        row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
+                        html += '</tr>';
+                    });
+                });
+            } else {
+                sorted.forEach(row => {
+                    visibleCount++;
+                    html += '<tr><td class="row-num">' + visibleCount + '</td>';
+                    row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
+                    html += '</tr>';
+                });
+            }
+
+            html += '</tbody>';
+            table.innerHTML = html;
+            applyWidths();
+            rowCount.textContent = visibleCount + ' of ' + data.length + ' rows';
+
+            // Pin the sticky filter row directly below the sticky header row by
+            // measuring the header's rendered height (varies with font/zoom).
+            const headRow = table.querySelector('thead tr');
+            if (headRow) table.style.setProperty('--head-h', headRow.offsetHeight + 'px');
+
+            table.querySelectorAll('th[data-col]').forEach(th => {
                 th.addEventListener('click', e => {
                     if (e.target.closest('.col-resize')) return;
                     const col = parseInt(th.dataset.col);
@@ -1174,7 +1257,6 @@
                 });
             });
 
-            closeCell();
             table.querySelectorAll('input[data-filter]').forEach(inp => {
                 inp.addEventListener('input', () => {
                     filters[parseInt(inp.dataset.filter)] = inp.value;
@@ -1240,7 +1322,6 @@
                     else { inQuotes = false; i++; }
                 } else { cell += ch; i++; }
             } else {
-            applyWidths();
                 if (ch === '"') { inQuotes = true; i++; }
                 else if (ch === delim) { row.push(cell); cell = ''; i++; }
                 else if (ch === '\r') { row.push(cell); cell = ''; rows.push(row); row = []; i++; if (text[i] === '\n') i++; }
@@ -2408,6 +2489,227 @@
         const toggle = toolbar.querySelector('.theme-toggle');
         toolbar.insertBefore(el('span', 'separator'), toggle);
         toolbar.insertBefore(label, toggle);
+    }
+
+
+    // ==========================================================
+    // Diff Renderer
+    // ==========================================================
+
+    // Reads a unified diff, plain or as git writes it, into its files. Lines
+    // inside a hunk are counted against its header, because a removed line
+    // that starts with "-- " looks like a file header otherwise. The parts come
+    // back in order: a file, or the text between files, such as the message of
+    // each commit in a `git log -p`.
+    function parseDiff(text) {
+        const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
+        const parts = [];
+        let between = [];
+        let file = null, hunk = null, oldLeft = 0, newLeft = 0, oldLine = 0, newLine = 0;
+
+        const endText = () => {
+            const message = between.join('\n').trim();
+            if (message) parts.push({ message });
+            between = [];
+        };
+        const start = () => {
+            endText();
+            file = { from: '', to: '', notes: [], hunks: [], added: 0, removed: 0 };
+            parts.push(file);
+            hunk = null;
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (hunk && (oldLeft > 0 || newLeft > 0)) {
+                const sign = line[0] || ' ';
+                if (sign === '+') { hunk.lines.push({ sign, text: line.slice(1), new: newLine++ }); newLeft--; file.added++; continue; }
+                if (sign === '-') { hunk.lines.push({ sign, text: line.slice(1), old: oldLine++ }); oldLeft--; file.removed++; continue; }
+                if (sign === ' ') { hunk.lines.push({ sign, text: line.slice(1), old: oldLine++, new: newLine++ }); oldLeft--; newLeft--; continue; }
+            }
+            if (hunk && line[0] === '\\') {
+                hunk.lines[hunk.lines.length - 1].noNewline = true;
+                continue;
+            }
+            const git = line.match(/^diff --git (?:"?a\/(.*?)"?) (?:"?b\/(.*?)"?)$/);
+            if (git) {
+                start();
+                file.git = true;
+                file.from = git[1];
+                file.to = git[2];
+                continue;
+            }
+            if (line.startsWith('--- ') && (lines[i + 1] || '').startsWith('+++ ')) {
+                if (!file || !file.git || file.hunks.length) start();
+                file.from = diffPath(line, 'a/');
+                file.to = diffPath(lines[++i], 'b/');
+                continue;
+            }
+            const header = file && line.match(DIFF_HUNK);
+            if (header) {
+                oldLine = parseInt(header[1]);
+                newLine = parseInt(header[3]);
+                oldLeft = header[2] === undefined ? 1 : parseInt(header[2]);
+                newLeft = header[4] === undefined ? 1 : parseInt(header[4]);
+                hunk = { header: line, lines: [] };
+                file.hunks.push(hunk);
+                continue;
+            }
+            hunk = null;
+            if (line === '-- ') { file = null; i++; continue; }     // git's signature, then its version
+            if (/^(commit|From) [0-9a-f]{40}/.test(line)) file = null;
+            if (!file) between.push(line);
+            else if (line && !/^(index |={3,}$)/.test(line)) file.notes.push(line);
+        }
+        endText();
+        return parts;
+    }
+
+    // The path in a "---" or "+++" line, without the timestamp diff adds after
+    // a tab or the prefix git adds before the name.
+    function diffPath(line, prefix) {
+        const path = line.slice(4).split('\t')[0].replace(/^"(.*)"$/, '$1');
+        return path.startsWith(prefix) ? path.slice(2) : path;
+    }
+
+    function diffTitle(file) {
+        if (file.from === '/dev/null') return file.to;
+        if (file.to === '/dev/null' || file.from === file.to) return file.from;
+        return file.from + ' \u2192 ' + file.to;
+    }
+
+    function renderDiff(text) {
+        const parts = parseDiff(text);
+        const files = parts.filter(part => part.hunks).length;
+        if (!files) {
+            showMessage('No changes found in <code>' + escHtml(name) + '</code>.');
+            return;
+        }
+
+        const toolbar = document.getElementById('toolbar');
+        toolbar.style.display = 'flex';
+        document.getElementById('title').textContent = name;
+        document.getElementById('info').textContent =
+            files + (files === 1 ? ' file' : ' files');
+
+        const label = el('label');
+        const box = el('input');
+        box.type = 'checkbox';
+        box.checked = viewParam === 'split';
+        box.addEventListener('change', draw);
+        label.append(box, ' Side by side');
+        const toggle = toolbar.querySelector('.theme-toggle');
+        toolbar.insertBefore(el('span', 'separator'), toggle);
+        toolbar.insertBefore(label, toggle);
+
+        const content = document.getElementById('content');
+        content.className = 'diff-view';
+        draw();
+
+        function draw() {
+            content.textContent = '';
+            parts.forEach(part => content.appendChild(
+                part.hunks ? diffFile(part, box.checked) : diffNote(part.message)));
+        }
+    }
+
+    function diffNote(text) {
+        const note = el('p', 'diff-note');
+        note.textContent = text;
+        return note;
+    }
+
+    function diffFile(file, split) {
+        const section = el('section', 'diff-file panel');
+        const heading = el('h2');
+        const count = el('span', 'diff-count');
+        const added = el('span', 'is-add'), removed = el('span', 'is-del');
+        added.textContent = '+' + file.added;
+        removed.textContent = '\u2212' + file.removed;
+        count.append(added, ' ', removed);
+        heading.append(diffTitle(file));
+        if (file.hunks.length) heading.append(count);
+        section.appendChild(heading);
+        if (file.notes.length) section.appendChild(diffNote(file.notes.join('\n')));
+
+        if (file.hunks.length) {
+            const table = el('table', 'diff-table');
+            const cols = el('colgroup');
+            (split ? ['diff-num', '', 'diff-num', ''] : ['diff-num', 'diff-num', ''])
+                .forEach(cls => cols.appendChild(el('col', cls)));
+            const body = el('tbody');
+            file.hunks.forEach(hunk => {
+                const row = el('tr', 'diff-hunk');
+                const cell = el('td');
+                cell.colSpan = split ? 4 : 3;
+                cell.textContent = hunk.header;
+                row.appendChild(cell);
+                body.appendChild(row);
+                (split ? diffSplitRows : diffRows)(hunk.lines).forEach(cells => {
+                    const tr = el('tr');
+                    tr.append(...cells);
+                    body.appendChild(tr);
+                });
+            });
+            table.append(cols, body);
+            section.appendChild(table);
+        }
+        return section;
+    }
+
+    function diffRows(lines) {
+        return lines.map(line => [diffNumber(line, line.old), diffNumber(line, line.new), diffText(line)]);
+    }
+
+    // A run of removed lines sits beside the run of added lines after it, line
+    // by line, and the shorter side is left blank.
+    function diffSplitRows(lines) {
+        const rows = [];
+        let removed = [], added = [];
+        const flush = () => {
+            for (let i = 0; i < Math.max(removed.length, added.length); i++) {
+                rows.push([...diffSide(removed[i], 'old'), ...diffSide(added[i], 'new')]);
+            }
+            removed = [];
+            added = [];
+        };
+        lines.forEach(line => {
+            if (line.sign === '-') {
+                if (added.length) flush();
+                removed.push(line);
+            } else if (line.sign === '+') {
+                added.push(line);
+            } else {
+                flush();
+                rows.push([...diffSide(line, 'old'), ...diffSide(line, 'new')]);
+            }
+        });
+        flush();
+        return rows;
+    }
+
+    function diffSide(line, side) {
+        return line ? [diffNumber(line, line[side]), diffText(line)] : [el('td', 'is-none'), el('td', 'is-none')];
+    }
+
+    function diffState(line) {
+        return line.sign === '+' ? ' is-add' : line.sign === '-' ? ' is-del' : '';
+    }
+
+    // Numbers and signs are drawn by the stylesheet, so selecting lines copies
+    // the code alone.
+    function diffNumber(line, number) {
+        const cell = el('td', 'diff-num' + diffState(line));
+        cell.dataset.line = number === undefined ? '' : number;
+        return cell;
+    }
+
+    function diffText(line) {
+        const cell = el('td', 'diff-text' + diffState(line));
+        cell.dataset.sign = line.sign;
+        cell.textContent = line.text;
+        if (line.noNewline) cell.classList.add('is-unended');
+        return cell;
     }
 
 

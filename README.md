@@ -1,14 +1,14 @@
 # Axe
 
-Axe renders documents on-brand. A semantic CSS base styles plain HTML, and a matching set of components renders the standardized text formats the browser won't — CSV, Markdown, iCalendar, TOML, and DocLang. One variable contract drives all of it, so point Axe at any of them and it comes out looking like your site.
+Axe renders documents on-brand. A semantic CSS base styles plain HTML, and a matching set of components renders the standardized text formats the browser won't — CSV, Markdown, iCalendar, TOML, DocLang, and diffs. One variable contract drives all of it, so point Axe at any of them and it comes out looking like your site.
 
 It doesn't sit in a familiar category, and it isn't trying to. It isn't a utility framework (Tailwind), a component library (Bootstrap), or a design system. It's a small framework plus a curated set of components, held together by one idea: every piece takes a document and renders it on-brand through the same variable contract. The CSS base does that for semantic HTML; the components do it for the document formats HTML leaves on the floor.
 
 ## What Axe Is
 
-The web runs on a document metaphor. A server sends a document and the requestor renders it; a browser, at its core, is a document viewer. But it's a selective one. It renders HTML, images, and PDF natively, and for nearly everything else it gives up and downloads the file. The axe viewer picks up a defined slice of what the browser abandons: standardized, text-based formats that carry visual structure worth rendering and have no native browser renderer. CSV, Markdown, iCalendar, TOML, DocLang. It's the renderer the browser never shipped — point it at one of those files with `?url=`, and it renders it on-brand. (Browsing the directories that hold those files is a separate tool, [browse](https://github.com/anderix/browse), which hands each file back to this viewer to render.)
+The web runs on a document metaphor. A server sends a document and the requestor renders it; a browser, at its core, is a document viewer. But it's a selective one. It renders HTML, images, and PDF natively, and for nearly everything else it gives up and downloads the file. The axe viewer picks up a defined slice of what the browser abandons: standardized, text-based formats that carry visual structure worth rendering and have no native browser renderer. CSV, Markdown, iCalendar, TOML, DocLang, diffs. It's the renderer the browser never shipped — point it at one of those files with `?url=`, and it renders it on-brand. (Browsing the directories that hold those files is a separate tool, [browse](https://github.com/anderix/browse), which hands each file back to this viewer to render.)
 
-That boundary is a door policy, not an accident. A format belongs in the viewer when it is text, standardized, structurally renderable, unrendered by browsers, and read as documents. That last test is about how files in a format are used, not what the format was designed for — CSV was invented to move data between programs, and it is here because people sit and read tables. JSON stays out: browsers already render it. YAML stays out on the *standardized* test rather than the document one, because it has competing versions and implicit type coercion, so two parsers can disagree about what the same file means — and a renderer that silently picks one reading is worse than no renderer at all. TOML is in. It has one specification, one unambiguous data model, and a structure — tables, arrays of tables — that is genuinely renderable; and while it was designed for configuration, a great deal of TOML is written to be read: inventories, manifests, metadata records describing a set of files. Those are documents by use, whatever the format's origin. DocLang is in on the plainest reading of the rule: it is the XML a document converter writes when it has read a PDF or a scan, so every file in the format is a document by definition, and a browser handed one shows a tag tree, which is the markup and not the document, the same way it shows Markdown as text. The set is still curated on purpose — which is why this is the axe viewer, not a universal one.
+That boundary is a door policy, not an accident. A format belongs in the viewer when it is text, standardized, structurally renderable, unrendered by browsers, and read as documents. That last test is about how files in a format are used, not what the format was designed for — CSV was invented to move data between programs, and it is here because people sit and read tables. JSON stays out: browsers already render it. YAML stays out on the *standardized* test rather than the document one, because it has competing versions and implicit type coercion, so two parsers can disagree about what the same file means — and a renderer that silently picks one reading is worse than no renderer at all. TOML is in. It has one specification, one unambiguous data model, and a structure — tables, arrays of tables — that is genuinely renderable; and while it was designed for configuration, a great deal of TOML is written to be read: inventories, manifests, metadata records describing a set of files. Those are documents by use, whatever the format's origin. DocLang is in on the plainest reading of the rule: it is the XML a document converter writes when it has read a PDF or a scan, so every file in the format is a document by definition, and a browser handed one shows a tag tree, which is the markup and not the document, the same way it shows Markdown as text. A diff is in because a patch is written to be reviewed: the unified format is specified by POSIX, and its files, hunks and lines are a structure a browser shows as undifferentiated text. The set is still curated on purpose — which is why this is the axe viewer, not a universal one.
 
 The components carry no look of their own, and that is deliberate. A standalone widget ships its own complete styling and imposes it on every host; an axe component ships almost none and wears the host's identity through the variable contract instead. That dependence is the reason the components live inside Axe rather than as separate libraries. They are built on the CSS base as a substrate, not decorated by it as a convenience — pull the base out from under the calendar and its toolbar buttons drop to bare browser defaults. The coupling isn't a packaging detail to engineer away; it is what the components are for. They are the proof that the contract is worth depending on.
 
@@ -55,6 +55,7 @@ cli/cleave.py data.csv             # -> data.html (an interactive table)
 cli/cleave.py team.ics             # -> team.html (a calendar)
 cli/cleave.py inventory.toml       # -> inventory.html (a structured document)
 cli/cleave.py report.dclg          # -> report.html (a converted document)
+cli/cleave.py change.diff          # -> change.html (a reviewed change)
 cli/cleave.py report.md --brand mybrand.css   # inline a brand palette
 cli/cleave.py report.html          # -> report.standalone.html (an Axe page, assets inlined)
 ```
@@ -91,6 +92,7 @@ sample.ics            Demo calendar feed (also the viewer demo and round-trip fi
 sample-slides.md      Demo slide deck (also the slides-view demo and fixture).
 sample.toml           Demo TOML document (also the TOML-view demo and fixture).
 sample.dclg           Demo DocLang document (also the DocLang-view demo and fixture).
+sample.diff           Demo diff (also the diff-view demo and fixture).
 kitchen-sink.html     Reference page showing all styled HTML elements.
 brand-builder.html    Generates brand.css from color, font, shape, and shadow inputs.
 README.md             This file.
@@ -98,10 +100,10 @@ dependencies/
   marked.min.js       Markdown parser for the viewer (MIT licensed).
   purify.min.js       DOMPurify — sanitizes rendered Markdown (Apache-2.0 / MPL-2.0).
 cli/                  The command-line side: not web assets, not served.
-  cleave.py           Bakes a CSV/Markdown/iCalendar/TOML/DocLang file into one self-contained
+  cleave.py           Bakes a CSV/Markdown/iCalendar/TOML/DocLang/diff file into one self-contained
                       HTML file that renders from disk (file://) with no server.
 view/
-  index.html          Axe viewer: renders one CSV, Markdown, iCalendar, TOML, or DocLang file.
+  index.html          Axe viewer: renders one CSV, Markdown, iCalendar, TOML, DocLang, or diff file.
                       ?url=path/to/file
                       Markdown renders as a document or, with ?view=slides (or mode: slides
                       frontmatter), as a native slide deck.
@@ -249,6 +251,17 @@ Two of those rows are what make a converted document readable rather than merely
 Running headers and footers, and anything on the document's furniture or background layer, repeat on every page and are hidden by default; a toolbar toggle brings them back. Geometry, the `<location>` boxes a converter records for every element, is review-tool information and is ignored: reviewing a conversion against the page image is a different job from reading its result, and the viewer does the second.
 
 The parser is the browser's own `DOMParser`, so there is no engine file and no dependency; the renderer builds every node from the parsed tree and never hands document text to `innerHTML`. Links follow the same whitelist as TOML: `http(s)` and `mailto` for `<href>`, and for a picture's `<src>` those plus `data:image/` and relative paths, which resolve against the document. A bare `.dclg` written beside an `assets/` folder finds its pictures there, and so does a baked one if it is written into the same place. A `.dclx` archive is not rendered: it is a ZIP, which fails the text test the same way DOCX does, and what it adds over the bare file (page images, for review) is the review tool's business.
+
+## Diffs
+
+The axe viewer renders a `.diff` or `.patch` file as the change it describes: a panel per file with its added and removed line counts, each hunk under its header, both line numbers beside every line, and added and removed lines tinted with `--color-success` and `--color-danger`.
+
+```
+view/index.html?url=path/to/change.diff
+view/index.html?url=path/to/change.diff&view=split
+```
+
+`?view=split` opens the old and new text side by side, and the toolbar switches between the two. It reads any unified diff: `diff -u`, `git diff`, `git format-patch`, and `git log -p`, where each commit's message appears above its files. Renames, mode changes, and binary files show git's own line about them. Line numbers and signs are drawn by the stylesheet, so selecting lines copies the code alone. Combined diffs, the `@@@` form git writes for a merge, are shown as text rather than as lines.
 
 ## Dark Mode
 
