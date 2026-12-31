@@ -7,16 +7,16 @@
 #
 # Usage:
 #   ./set-version.sh 1.7.8-dev    # stamp the working copy while developing
-#   ./set-version.sh 1.7.8        # stamp the release you are about to tag
+#   ./set-version.sh 1.7.8        # stamp a release, which build-release does
 #
 # The working copy carries a -dev suffix. Consumers vendor their own copies of
 # the framework, so a site can be running a snapshot taken between two releases,
 # and the suffix is what tells you a published copy came from an untagged tree.
-# Stamp plain only when you tag. See the Versioning section in README.md.
+# See the Versioning section in README.md.
 #
 # Touches the stamps: axe.css (header + --axe-version), calendar.css (header),
-# calendar.js (header + Calendar.version), toml.js (header + TOML.version), and
-# kitchen-sink.html (footer). Then commit and tag.
+# calendar.js (header + Calendar.version), toml.js (header + TOML.version),
+# kitchen-sink.html (footer), and, for a release, packaging/control (Version).
 #
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -56,6 +56,7 @@ echo "axe version set to $NEW:"
 grep -nE "AXE( CALENDAR| TOML)? v[0-9]|Axe v[0-9]|--axe-version:|Calendar\.version = '|version: '" axe.css calendar.css calendar.js toml.js kitchen-sink.html
 echo
 case "$NEW" in
-    *-*) echo "Working-copy stamp. Stamp plain and tag when you release." ;;
-    *)   echo "Next: commit, then tag v$NEW (annotated: git tag -a v$NEW -m \"axe v$NEW\")." ;;
+    *-*) echo "Working-copy stamp. build-release stamps the plain version and tags it." ;;
+    *)   sed -i "s/^Version:.*/Version: $NEW/" packaging/control
+         echo "packaging/control set to $NEW." ;;
 esac

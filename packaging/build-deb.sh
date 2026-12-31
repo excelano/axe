@@ -10,8 +10,8 @@
 # web root, and nothing on a Debian box consumes Axe from /usr/share — sites
 # get Axe from the repository, by symlink or by vendoring.
 #
-# Publish it with the excelano-apt repo:
-#   ./add-deb.sh "$(~/repos/web/axe/packaging/build-deb.sh)" && ./rebuild.sh
+# build-release (excelano/shipping) runs this and attaches the package to the
+# GitHub release, and ship-apt publishes it from there.
 
 set -euo pipefail
 
@@ -33,7 +33,7 @@ chmod 0755 "$STAGE"
 DATA="$STAGE/usr/share/cleave"
 mkdir -p "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/doc/cleave"
 
-sed "s/@VERSION@/$VER/" "$ROOT/packaging/control.in" > "$STAGE/DEBIAN/control"
+sed "s/^Version:.*/Version: $VER/" "$ROOT/packaging/control" > "$STAGE/DEBIAN/control"
 
 install -m 0755 "$ROOT/cli/cleave.py" "$STAGE/usr/bin/cleave"
 

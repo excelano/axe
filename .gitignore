@@ -2,3 +2,6 @@
 # reads its ASSETS list that way).
 __pycache__/
 *.pyc
+
+# Release config, read by the apps in excelano/shipping.
+ship.toml
