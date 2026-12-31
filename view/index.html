@@ -186,6 +186,43 @@
             background: color-mix(in srgb, var(--color-accent) 8%, transparent);
         }
 
+        /* A dragged width needs fixed layout, where a column is as wide as its
+           <col> says. min-width would hand any slack back to the columns. */
+        .csv-table.is-sized { table-layout: fixed; min-width: 0; }
+        .csv-table.is-sized td { min-width: 0; max-width: none; }
+        .csv-table.is-sized th { overflow: hidden; text-overflow: ellipsis; }
+        .csv-table.is-sized .filter-row input { min-width: 0; }
+
+        .csv-table .col-resize {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0.6rem;
+            height: 100%;
+            border-right: 1px solid var(--color-border);
+            cursor: col-resize;
+            touch-action: none;
+        }
+
+        .csv-table .col-resize:hover, .csv-table .col-resize.is-dragging {
+            border-right: 3px solid var(--color-accent);
+        }
+
+        /* A cell with more to show than its column fits opens on a click. */
+        .csv-table td.is-cut { cursor: pointer; }
+
+        .cell-popover {
+            position: fixed;
+            z-index: var(--z-popover);
+            max-width: min(32rem, calc(100vw - 1rem));
+            max-height: 50vh;
+            overflow: auto;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
         /* The header and filter rows are both sticky; without distinct offsets
            they'd both pin to top:0 and the filter row (later in the DOM) would
            cover the header. Sit the filter row just below the header — its
@@ -986,7 +1023,7 @@
         function render() {
             const filtered = getFilteredData();
             const digits = String(Math.max(filtered.length, 1)).length;
-            table.style.setProperty('--row-num-width', 'calc(' + digits + 'ch + 1.25rem)');
+            table.style.setProperty('--row-num-width', 'calc(' + digits + 'ch + 1.5rem)');
 
             let sorted = filtered;
             if (sortCol >= 0 && sortDir > 0) {
@@ -1002,14 +1039,18 @@
                 });
             }
 
-            let html = '<thead><tr><th class="row-num">#</th>';
+            let html = '<colgroup><col style="width: var(--row-num-width)">' +
+                headers.map((h, i) => '<col data-col="' + i + '">').join('') +
+                '</colgroup><thead><tr><th class="row-num">#</th>';
+        let widths = null;      // pixels per column, from the first drag on
+        let popover = null;
             headers.forEach((h, i) => {
                 const arrow = sortCol === i
                     ? (sortDir === 1 ? '<span class="sort-arrow active">\u25b2</span>'
                         : sortDir === 2 ? '<span class="sort-arrow active">\u25bc</span>'
                         : '<span class="sort-arrow">\u25b2</span>')
                     : '<span class="sort-arrow">\u25b2</span>';
-                html += '<th data-col="' + i + '">' + escHtml(h) + arrow + '</th>';
+                html += '<th data-col="' + i + '">' + escHtml(h) + arrow + '<span class="col-resize"></span></th>';
             });
             html += '</tr><tr class="filter-row"><th class="row-num"></th>';
             headers.forEach((h, i) => {
@@ -1034,7 +1075,7 @@
                         visibleCount++;
                         html += '<tr class="' + (collapsed ? 'group-hidden' : '') + '" data-group-row="' + escAttr(key) + '">';
                         html += '<td class="row-num">' + visibleCount + '</td>';
-                        row.forEach(cell => html += '<td title="' + escAttr(cell) + '">' + escHtml(cell) + '</td>');
+                        row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
                         html += '</tr>';
                     });
                 });
@@ -1042,7 +1083,7 @@
                 sorted.forEach(row => {
                     visibleCount++;
                     html += '<tr><td class="row-num">' + visibleCount + '</td>';
-                    row.forEach(cell => html += '<td title="' + escAttr(cell) + '">' + escHtml(cell) + '</td>');
+                    row.forEach(cell => html += '<td data-cell>' + escHtml(cell) + '</td>');
                     html += '</tr>';
                 });
             }
@@ -1055,9 +1096,77 @@
             // measuring the header's rendered height (varies with font/zoom).
             const headRow = table.querySelector('thead tr');
             if (headRow) table.style.setProperty('--head-h', headRow.offsetHeight + 'px');
+        table.addEventListener('pointerdown', startResize);
+        table.addEventListener('mouseover', e => {
+            const td = e.target.closest('td[data-cell]');
+            if (td) td.classList.toggle('is-cut', isCut(td));
+        });
+        table.addEventListener('click', e => {
+            const td = e.target.closest('td[data-cell]');
+            if (td && isCut(td) && getSelection().isCollapsed) showCell(td);
+        });
+        document.addEventListener('pointerdown', e => {
+            if (popover && !popover.contains(e.target)) closeCell();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCell(); });
+        content.addEventListener('scroll', closeCell);
+        window.addEventListener('resize', closeCell);
+
 
             table.querySelectorAll('th[data-col]').forEach(th => {
-                th.addEventListener('click', () => {
+        // The first drag measures every column and holds it there, so only the
+        // dragged one moves and a later sort or filter leaves them all alone.
+        function startResize(e) {
+            const handle = e.target.closest('.col-resize');
+            if (!handle || e.button !== 0) return;
+            e.preventDefault();
+            if (!widths) {
+                widths = Array.from(table.querySelectorAll('th[data-col]'), th => th.getBoundingClientRect().width);
+                applyWidths();
+            }
+            const col = parseInt(handle.parentElement.dataset.col);
+            const from = e.clientX, was = widths[col];
+            const move = ev => { widths[col] = Math.max(48, was + ev.clientX - from); applyWidths(); };
+            const stop = () => {
+                handle.classList.remove('is-dragging');
+                handle.removeEventListener('pointermove', move);
+            };
+            handle.classList.add('is-dragging');
+            handle.setPointerCapture(e.pointerId);
+            handle.addEventListener('pointermove', move);
+            handle.addEventListener('lostpointercapture', stop, { once: true });
+        }
+
+        function applyWidths() {
+            if (!widths) return;
+            table.classList.add('is-sized');
+            table.style.width = 'calc(var(--row-num-width) + ' + widths.reduce((a, b) => a + b, 0) + 'px)';
+            table.querySelectorAll('col[data-col]').forEach((c, i) => { c.style.width = widths[i] + 'px'; });
+        }
+
+        function isCut(td) {
+            return td.scrollWidth > td.clientWidth || td.textContent.includes('\n');
+        }
+
+        function showCell(td) {
+            closeCell();
+            popover = el('div', 'cell-popover panel');
+            popover.textContent = td.textContent;
+            document.body.appendChild(popover);
+            const cell = td.getBoundingClientRect(), box = popover.getBoundingClientRect();
+            const below = cell.bottom + 4;
+            const top = below + box.height > innerHeight - 8 ? cell.top - box.height - 4 : below;
+            popover.style.top = Math.max(8, top) + 'px';
+            popover.style.left = Math.max(8, Math.min(cell.left, innerWidth - box.width - 8)) + 'px';
+        }
+
+        function closeCell() {
+            if (popover) popover.remove();
+            popover = null;
+        }
+
+                th.addEventListener('click', e => {
+                    if (e.target.closest('.col-resize')) return;
                     const col = parseInt(th.dataset.col);
                     if (sortCol === col) { sortDir = (sortDir + 1) % 3; if (sortDir === 0) sortCol = -1; }
                     else { sortCol = col; sortDir = 1; }
@@ -1065,6 +1174,7 @@
                 });
             });
 
+            closeCell();
             table.querySelectorAll('input[data-filter]').forEach(inp => {
                 inp.addEventListener('input', () => {
                     filters[parseInt(inp.dataset.filter)] = inp.value;
@@ -1130,6 +1240,7 @@
                     else { inQuotes = false; i++; }
                 } else { cell += ch; i++; }
             } else {
+            applyWidths();
                 if (ch === '"') { inQuotes = true; i++; }
                 else if (ch === delim) { row.push(cell); cell = ''; i++; }
                 else if (ch === '\r') { row.push(cell); cell = ''; rows.push(row); row = []; i++; if (text[i] === '\n') i++; }
