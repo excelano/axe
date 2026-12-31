@@ -1,7 +1,8 @@
 /*
  * Axe Default Brand — the baseline every site falls back to.
  * Don't edit this per-site; a site overrides it with its own sibling
- * brand.css, layered after this file (later cascade wins).
+ * brand.css, layered after this file (later cascade wins). brand.css sets
+ * variables only; a site's own rules go in a stylesheet after axe.css.
  * Primary: #1a6b7c  Secondary: #1e2a35
  *
  * Author: David M. Anderson

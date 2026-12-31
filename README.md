@@ -18,12 +18,15 @@ The viewer reads, it never writes. It fetches a representation and renders it: n
 
 1. Copy the `axe/` folder into your project.
 2. Create a `brand.css` defining your colors, fonts, and shape (or use the brand builder to generate one).
-3. Import both in your project CSS or HTML:
+3. Import both in your project CSS or HTML, and after them a stylesheet for the site's own rules, if it has any:
 
 ```html
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="axe/axe.css">
+<link rel="stylesheet" href="site.css">
 ```
+
+`brand.css` holds variables only. A rule of your own goes in `site.css`, because it has to load after `axe.css` to win where both are equally specific.
 
 4. Write semantic HTML. No classes required for standard elements.
 
