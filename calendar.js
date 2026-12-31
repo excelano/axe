@@ -1961,8 +1961,8 @@ class Calendar {
         // those render off-center (one high, one low). The CSS shape sits
         // dead-center and both buttons read at the same level. aria-label
         // carries the meaning.
-        const prev = elem('button', 'cal-nav-btn cal-nav-up ghost');     // prev
-        const next = elem('button', 'cal-nav-btn cal-nav-down ghost');   // next
+        const prev = elem('button', 'cal-nav-btn cal-nav-prev ghost');
+        const next = elem('button', 'cal-nav-btn cal-nav-next ghost');
         prev.type = 'button'; next.type = 'button';
         prev.setAttribute('aria-label', 'Previous');
         next.setAttribute('aria-label', 'Next');

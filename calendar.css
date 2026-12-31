@@ -502,7 +502,7 @@
 }
 
 /* The chevron: a small square showing only its right + bottom edges, rotated
-   to point. Up and down share the construction with mirror-image rotation and
+   to point. Previous and next share the construction with mirror-image rotation and
    nudge, so they sit at the same level by definition. */
 .cal-nav-btn::before {
     content: '';
@@ -513,14 +513,14 @@
     border-width: 0 0.13rem 0.13rem 0;
 }
 
-.cal-nav-up::before   { transform: translateY(0.13rem) rotate(225deg); }
-.cal-nav-down::before { transform: translateY(-0.13rem) rotate(45deg); }
+.cal-nav-prev::before   { transform: translateY(0.13rem) rotate(225deg); }
+.cal-nav-next::before { transform: translateY(-0.13rem) rotate(45deg); }
 
 /* Day/Week page along the horizontal axis: the same two chevrons re-point
    left (prev) and right (next). The nudge swaps to the X axis so they stay
    centered. */
-.cal-nav.is-horizontal .cal-nav-up::before   { transform: translateX(0.13rem) rotate(135deg); }
-.cal-nav.is-horizontal .cal-nav-down::before { transform: translateX(-0.13rem) rotate(315deg); }
+.cal-nav.is-horizontal .cal-nav-prev::before   { transform: translateX(0.13rem) rotate(135deg); }
+.cal-nav.is-horizontal .cal-nav-next::before { transform: translateX(-0.13rem) rotate(315deg); }
 
 .cal-weekdays {
     display: grid;
