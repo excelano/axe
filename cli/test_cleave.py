@@ -180,6 +180,14 @@ class HtmlModeRules(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("Note:", run.stderr)
 
+    def test_version_is_the_one_stamped_on_axe(self):
+        stamp = re.search(r'--axe-version: "([^"]*)"', (CLI.parent / "axe.css").read_text()).group(1)
+        env = dict(os.environ, AXE_ROOT=str(CLI.parent))
+        for option in ("-V", "--version"):
+            run = subprocess.run([sys.executable, str(CLEAVE), option],
+                                 capture_output=True, text=True, env=env)
+            self.assertEqual((run.returncode, run.stdout), (0, f"cleave {stamp}\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

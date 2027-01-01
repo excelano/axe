@@ -436,9 +436,19 @@ def html_mode(src, args):
     print(f"Wrote: {out}  ({kb:.0f} KB, {state})")
 
 
+def version():
+    """The version of the Axe cleave inlines, which is cleave's own."""
+    try:
+        stamp = re.search(r'--axe-version: "([^"]*)"', (AXE_ROOT / "axe.css").read_text("utf-8"))
+    except OSError:
+        stamp = None
+    return stamp.group(1) if stamp else "unknown"
+
+
 def main():
     ap = argparse.ArgumentParser(prog="cleave",
                                  description="Bake an Axe document into a self-contained HTML file.")
+    ap.add_argument("-V", "--version", action="version", version=f"cleave {version()}")
     ap.add_argument("input", help="input .csv/.tsv/.md/.markdown/.ics/.ical/.toml/.dclg/.diff/.patch, or an .html/.htm page")
     ap.add_argument("output", nargs="?",
                     help="output .html (default: input name with .html; <name>.standalone.html for a page)")
