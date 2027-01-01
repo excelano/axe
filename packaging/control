@@ -1,5 +1,5 @@
 Package: cleave
-Version: 1.10.0
+Version: 1.11.0
 Architecture: all
 Maintainer: David M. Anderson <david.anderson@excelano.com>
 Depends: python3
